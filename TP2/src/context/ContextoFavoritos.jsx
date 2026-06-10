@@ -1,9 +1,9 @@
 import { createContext, useContext, useState, useEffect, useMemo } from "react";
-import { STORAGE_KEYS } from "../config";
 
 const ContextoFavoritos = createContext();
 
-/* eslint-disable react-refresh/only-export-components */
+const API_URL = "http://localhost:3000/api/peliculas";
+
 export const useFavoritos = () => {
   const contexto = useContext(ContextoFavoritos);
   if (!contexto) {
@@ -12,34 +12,57 @@ export const useFavoritos = () => {
   return contexto;
 };
 
-const obtenerFavoritosGuardados = () => {
-  try {
-    const guardado = localStorage.getItem(STORAGE_KEYS.FAVORITOS);
-    return guardado ? JSON.parse(guardado) : [];
-  } catch {
-    return [];
-  }
-};
-
 export const ProveedorFavoritos = ({ children }) => {
-  const [favoritos, setFavoritos] = useState(obtenerFavoritosGuardados);
+  const [favoritos, setFavoritos] = useState([]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.FAVORITOS, JSON.stringify(favoritos));
-  }, [favoritos]);
+    const cargarFavoritos = async () => {
+      try {
+        const respuesta = await fetch(`${API_URL}`);
+        if (respuesta.ok) {
+          const resultado = await respuesta.json();
+          setFavoritos(resultado.data || []); 
+        }
+      } catch (error) {
+        console.error("Error cargando favoritos de la BD:", error);
+      }
+    };
+    cargarFavoritos();
+  }, []);
 
   const valor = useMemo(() => {
-    const esFavorito = (id) => favoritos.some((p) => p.imdbID === id);
-    const alternarFavorito = (pelicula) => {
-      setFavoritos((prev) => {
-        const yaExiste = prev.find((p) => p.imdbID === pelicula.imdbID);
-        return yaExiste
-          ? prev.filter((p) => p.imdbID !== pelicula.imdbID)
-          : [...prev, pelicula];
-      });
+
+    const esFavorito = (id) => favoritos.some((p) => p.Id === id);
+
+    const alternarFavorito = async (pelicula) => {
+  
+      const yaExiste = esFavorito(pelicula.Id);
+      const nuevoEstado = !yaExiste;
+
+
+      setFavoritos((prev) =>
+        yaExiste ? prev.filter((p) => p.Id !== pelicula.Id) : [...prev, pelicula]
+      );
+
+      try {
+        const respuesta = await fetch(`${API_URL}/${pelicula.Id}/favorito`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ favorito: nuevoEstado })
+        });
+
+        if (!respuesta.ok) throw new Error("Error en servidor");
+      } catch (error) {
+        console.error("No se pudo guardar el favorito:", error);
+        // Si el servidor falla, revertimos el cambio visual
+        setFavoritos((prev) =>
+          nuevoEstado ? prev.filter((p) => p.Id !== pelicula.Id) : [...prev, pelicula]
+        );
+      }
     };
+
     return { favoritos, alternarFavorito, esFavorito };
-  }, [favoritos, setFavoritos]);
+  }, [favoritos]);
 
   return (
     <ContextoFavoritos.Provider value={valor}>
