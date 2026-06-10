@@ -2,7 +2,8 @@ import { createContext, useContext, useState, useEffect, useMemo } from "react";
 
 const ContextoFavoritos = createContext();
 
-const API_URL = "http://localhost:3000/api/peliculas";
+const API_URL = "https://69e65c86ce4e908a155f6c79.mockapi.io/api/v1/peliculas";
+const SERVER_URL = "http://localhost:3000/api/peliculas"
 
 export const useFavoritos = () => {
   const contexto = useContext(ContextoFavoritos);
@@ -18,7 +19,7 @@ export const ProveedorFavoritos = ({ children }) => {
   useEffect(() => {
     const cargarFavoritos = async () => {
       try {
-        const respuesta = await fetch(`${API_URL}`);
+        const respuesta = await fetch(`${SERVER_URL}/favoritas`);
         if (respuesta.ok) {
           const resultado = await respuesta.json();
           setFavoritos(resultado.data || []); 
@@ -35,7 +36,7 @@ export const ProveedorFavoritos = ({ children }) => {
     const esFavorito = (id) => favoritos.some((p) => p.Id === id);
 
     const alternarFavorito = async (pelicula) => {
-  
+      console.log("pelicula recibida:", pelicula)
       const yaExiste = esFavorito(pelicula.Id);
       const nuevoEstado = !yaExiste;
 
@@ -45,7 +46,7 @@ export const ProveedorFavoritos = ({ children }) => {
       );
 
       try {
-        const respuesta = await fetch(`${API_URL}/${pelicula.Id}/favorito`, {
+        const respuesta = await fetch(`${SERVER_URL}/${pelicula.Id}/favorito`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ favorito: nuevoEstado })

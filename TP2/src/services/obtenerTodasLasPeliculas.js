@@ -17,7 +17,7 @@ export const obtenerTodasLasPeliculas = async (pagina = 1, busqueda = "") => {
     }
 
     const datos = await respuesta.json();
-    return Array.isArray(datos) ? datos : [];
+    return Array.isArray(datos.data) ? datos.data : [];
   } catch (error) {
     console.error("Error en obtenerTodasLasPeliculas:", error);
     return [];
