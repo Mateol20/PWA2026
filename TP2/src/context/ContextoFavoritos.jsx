@@ -36,6 +36,7 @@ export const ProveedorFavoritos = ({ children }) => {
     const esFavorito = (id) => favoritos.some((p) => p.Id === id);
 
     const alternarFavorito = async (pelicula) => {
+        console.log("CLICK detectado, pelicula:", pelicula);
       console.log("pelicula recibida:", pelicula)
       const yaExiste = esFavorito(pelicula.Id);
       const nuevoEstado = !yaExiste;
@@ -55,7 +56,6 @@ export const ProveedorFavoritos = ({ children }) => {
         if (!respuesta.ok) throw new Error("Error en servidor");
       } catch (error) {
         console.error("No se pudo guardar el favorito:", error);
-        // Si el servidor falla, revertimos el cambio visual
         setFavoritos((prev) =>
           nuevoEstado ? prev.filter((p) => p.Id !== pelicula.Id) : [...prev, pelicula]
         );
