@@ -1,7 +1,13 @@
 # PWA2026
 
-- Integrantes del grupo:
+## Integrantes
 
-# Mateo Garcia FAI-4226
+| Nombre                    | Legajo   |
+| ------------------------- | -------- |
+| Mateo Garcia (PM-TP1)     | FAI-4226 |
+| Ignacio Bonorino (PM-TP2) | FAI-4863 |
 
-# Ignacio Bonorino FAI 4863
+## Trabajos Prácticos
+
+- [TP1 - Aplicación de Gestión de Películas](./TP1/README.md)
+- [TP2 - Gestor de Películas ](./TP2/README.md)
